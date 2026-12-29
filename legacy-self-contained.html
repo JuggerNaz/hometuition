@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math Quest — Home Tuition</title>
+<style>
+  :root {
+    --bg:#0f1420; --card:#1a2233; --card2:#232d42; --ink:#f1f5fd; --muted:#8fa1bd;
+    --accent:#38bdf8; --accent2:#a78bfa; --good:#34d399; --bad:#fb7185; --gold:#fbbf24;
+    --border:#2c3650;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Segoe UI',system-ui,sans-serif; background:radial-gradient(1200px 800px at 20% -10%, #1c2742 0%, var(--bg) 60%); color:var(--ink); min-height:100vh; }
+  .wrap { max-width:860px; margin:0 auto; padding:24px 18px 64px; }
+  h1 { font-size:clamp(1.6rem,4.5vw,2.4rem); margin:0 0 4px; letter-spacing:-.5px; }
+  h1 .grad { background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:22px; margin-bottom:18px; }
+  button { cursor:pointer; font-family:inherit; }
+  .btn-primary { background:linear-gradient(135deg,var(--accent),var(--accent2)); border:none; color:#07121f; font-weight:700; font-size:1rem; padding:13px 22px; border-radius:12px; }
+  .btn-primary:hover { filter:brightness(1.1); }
+  .btn-ghost { background:var(--card2); border:1px solid var(--border); color:var(--ink); padding:12px 18px; border-radius:12px; font-weight:600; }
+  .btn-ghost:hover { border-color:var(--accent); }
+  .btn-choice { width:100%; text-align:left; background:var(--card2); border:1px solid var(--border); color:var(--ink); padding:14px 16px; border-radius:13px; font-size:1.15rem; font-weight:600; margin:8px 0; transition:all .15s; }
+  .btn-choice:hover:not(:disabled) { border-color:var(--accent); transform:translateX(3px); }
+  .btn-choice.correct { background:rgba(52,211,153,.18); border-color:var(--good); color:#a7f3d0; }
+  .btn-choice.wrong { background:rgba(251,113,133,.18); border-color:var(--bad); color:#fecdd3; }
+  .btn-choice:disabled { cursor:default; }
+  .pill { display:inline-block; padding:4px 12px; border-radius:99px; background:var(--card2); border:1px solid var(--border); color:var(--muted); font-size:.8rem; margin:2px; }
+  .pill.hot { color:var(--gold); border-color:var(--gold); }
+  .score-row { display:flex; gap:10px; flex-wrap:wrap; margin:14px 0 4px; }
+  .stat { flex:1; min-width:110px; background:var(--card2); border:1px solid var(--border); border-radius:13px; padding:10px 12px; text-align:center; }
+  .stat .v { font-size:1.35rem; font-weight:800; color:var(--accent); }
+  .stat .k { color:var(--muted); font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; }
+  .q-box { text-align:center; padding:30px 20px; }
+  .q-num { color:var(--muted); font-size:.8rem; letter-spacing:.1em; text-transform:uppercase; }
+  .q-text { font-size:clamp(1.7rem,5.5vw,2.5rem); font-weight:800; margin:14px 0 22px; line-height:1.25; }
+  .feedback { margin-top:16px; padding:12px 14px; border-radius:12px; font-weight:600; text-align:center; }
+  .feedback.good { background:rgba(52,211,153,.14); color:#a7f3d0; border:1px solid rgba(52,211,153,.4); }
+  .feedback.bad { background:rgba(251,113,133,.14); color:#fecdd3; border:1px solid rgba(251,113,133,.4); }
+  .expl { color:var(--muted); font-size:.85rem; margin-top:6px; font-weight:400; text-align:center; }
+  input[type=text] { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--ink); border-radius:12px; padding:14px 16px; font-size:1.1rem; outline:none; }
+  input[type=text]:focus { border-color:var(--accent); }
+  .row { display:flex; gap:10px; }
+  .row > * { flex:1; }
+  .age-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:12px 0; }
+  .age-btn { background:var(--card2); border:1px solid var(--border); border-radius:12px; color:var(--ink); padding:12px 0; text-align:center; font-weight:700; font-size:1.05rem; }
+  .age-btn.sel { background:linear-gradient(135deg,#38bdf8,#a78bfa); color:#07121f; border-color:transparent; }
+  .streak-flame { font-size:1.5rem; }
+  .empty { color:var(--muted); text-align:center; padding:26px 10px; }
+  .end-score { text-align:center; font-size:3.2rem; font-weight:900; color:var(--gold); margin:12px 0 4px; }
+  .end-msg { text-align:center; color:var(--muted); margin-bottom:20px; }
+  .kid-chip { display:flex; align-items:center; gap:10px; background:var(--card2); border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin:8px 0; }
+  .kid-chip .grow { flex:1; }
+  .kid-chip button { padding:6px 10px; border-radius:9px; border:1px solid var(--border); background:transparent; color:var(--muted); font-size:.85rem; }
+  .hidden { display:none !important; }
+  .footer { text-align:center; color:var(--muted); font-size:.75rem; margin-top:26px; }
+  .confetti { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:50; }
+  .confetti span { position:absolute; top:-20px; width:10px; height:14px; animation:fall linear forwards; }
+  @keyframes fall { to { transform:translateY(105vh) rotate(720deg); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><span class="grad">Math Quest</span> · Home Tuition</h1>
+  <p class="sub">Ages 9–15 · KSSM curriculum · arithmetic, algebra &amp; real-world math</p>
+
+  <!-- Profile setup -->
+  <section id="screen-setup" class="card">
+    <h2 style="margin:0 0 6px">Who's practicing?</h2>
+    <p class="sub" style="margin:0 0 12px">Type a name and pick their age — the questions adapt to their level.</p>
+    <input type="text" id="kidName" placeholder="Kid's name" maxlength="20">
+    <div class="age-grid" id="ageGrid"></div>
+    <button class="btn-primary" id="btnStart" style="width:100%">Start practice</button>
+    <div class="empty" id="kidList" style="margin-top:16px"></div>
+  </section>
+
+  <!-- Home / dashboard -->
+  <section id="screen-home" class="hidden">
+    <div class="card">
+      <div class="kid-chip">
+        <div class="grow"><strong id="h-name"></strong> <span class="pill kid-pill" id="h-age"></span> <span class="pill" id="h-level"></span></div>
+        <button id="btnChange">Switch</button>
+      </div>
+      <div class="score-row">
+        <div class="stat"><div class="v" id="h-streak">0</div><div class="k">Streak</div></div>
+        <div class="stat"><div class="v" id="h-total">0</div><div class="k">Solved</div></div>
+        <div class="stat"><div class="v" id="h-best">0</div><div class="k">Best session</div></div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn-primary" id="btnPlay" style="flex:1">▶ Play 10 questions</button>
+      </div>
+      <h3 style="margin:18px 0 4px; font-size:1rem; color:var(--muted); text-transform:uppercase; letter-spacing:.1em;">Practice topics</h3>
+      <span class="pill">➕ Addition</span><span class="pill">➖ Subtraction</span><span class="pill">✖️ Multiplication</span><span class="pill">➗ Division</span><span class="pill">🔺 Fractions</span><span class="pill">Decimal</span><span class="pill">📊 Percent</span><span class="pill">📐 Order of operations</span><span class="pill">🧪 Word problems</span>
+    </div>
+  </section>
+
+  <!-- Game -->
+  <section id="screen-game" class="hidden">
+    <div class="card">
+      <div class="score-row">
+        <div class="stat"><div class="v" id="g-score">0</div><div class="k">Score</div></div>
+        <div class="stat"><div class="v" id="g-streak">0</div><div class="k">Streak 🔥</div></div>
+        <div class="stat"><div class="v" id="g-qnum">1/10</div><div class="k">Question</div></div>
+      </div>
+      <div class="q-box">
+        <div class="q-num" id="g-type">ARITHMETIC</div>
+        <div class="q-text" id="g-question"></div>
+        <div id="g-choices"></div>
+        <div id="g-feedback" class="feedback hidden"></div>
+        <button class="btn-primary hidden" id="g-next" style="margin-top:14px; padding:10px 26px;">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- End -->
+  <section id="screen-end" class="hidden">
+    <div class="card">
+      <div class="q-num" style="text-align:center">SESSION COMPLETE</div>
+      <div class="end-score" id="e-score">0/10</div>
+      <div class="end-msg" id="e-msg"></div>
+      <button class="btn-primary" id="btnAgain" style="width:100%">Play again</button>
+      <button class="btn-ghost" id="btnHome" style="width:100%; margin-top:10px">Back to home</button>
+    </div>
+  </section>
+
+  <div class="footer">Local-only · no accounts · progress saved in this browser</div>
+</div>
+
+<div class="confetti hidden" id="confetti"></div>
+
+<script>
+const STORE_KEY = 'mathquest_v1';
+let state = load();
+let session = null;
+let pickedAge = 9;
+let pickedChoice = null;
+
+function load(){
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {kids:[],active:null}; }
+  catch(e){ return {kids:[],active:null}; }
+}
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+function levelFor(age){
+  if (age <= 10) return {name:'Primary 3–4 (9–10)', topic:['addition','subtraction','multiply','division','word']};
+  if (age === 11) return {name:'Primary 5 (11)', topic:['addition','subtraction','multiply','division','fraction','decimal','word']};
+  if (age === 12) return {name:'Primary 6 (12)', topic:['fraction','decimal','percent','order','word','multiply','division','volume']};
+  if (age === 13) return {name:'Form 1 (13)', topic:['percent','ratio','average','volume','fraction','decimal','order','word']};
+  if (age === 14) return {name:'Form 2 (14)', topic:['equation','expand','simplify','percent','order','word','ratio']};
+  return {name:'Form 3 (15)', topic:['equation','expand','simplify','ratio','average','percent','order','word','volume']};
+}
+function curriculumLabel(age){
+  if (age <= 10) return 'KSSM · Primary 3–4';
+  if (age === 11) return 'KSSM · Primary 5';
+  if (age === 12) return 'KSSM · Primary 6';
+  if (age === 13) return 'KSSM · Form 1';
+  if (age === 14) return 'KSSM · Form 2';
+  return 'KSSM · Form 3';
+}
+
+/* ---------- problem generators ---------- */
+const rnd = (a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+function shuffle(a){ return a.slice().sort(()=>Math.random()-.5); }
+
+function numOptions(ans, spread){
+  const set = new Set([ans]);
+  while(set.size<4){
+    const d = rnd(Math.max(1,Math.round(spread/2)), spread);
+    const sign = Math.random()<0.5?-1:1;
+    const v = Math.max(0, ans + sign*d);
+    if (v!==ans) set.add(v);
+  }
+  return shuffle([...set]);
+}
+
+function genAddition(){
+  const age = session.age;
+  let a,b;
+  if (age<=10){ a=rnd(20,99); b=rnd(10,89); }
+  else if (age===11){ a=rnd(100,499); b=rnd(100,499); }
+  else { a=rnd(500,999); b=rnd(200,999); }
+  return {type:'ADDITION', text:`${a} + ${b} = ?`, ans:a+b, expl:`Add column by column.`, type_key:'add'};
+}
+function genSubtraction(){
+  const age = session.age;
+  let a,b;
+  if (age<=10){ a=rnd(50,199); b=rnd(10,a); }
+  else if (age===11){ a=rnd(300,699); b=rnd(100,a); }
+  else { a=rnd(700,999); b=rnd(300,a); }
+  return {type:'SUBTRACTION', text:`${a} − ${b} = ?`, ans:a-b, expl:`Take the smaller from the larger.`, type_key:'sub'};
+}
+function genMultiplication(){
+  const age = session.age;
+  let a,b;
+  if (age<=10){ a=rnd(3,11); b=rnd(3,11); }
+  else if (age===11){ a=rnd(12,25); b=rnd(3,9); }
+  else { a=rnd(25,99); b=rnd(11,25); }
+  return {type:'MULTIPLICATION', text:`${a} × ${b} = ?`, ans:a*b, expl:`Multiply and check using place value.`, type_key:'mul'};
+}
+function genDivision(){
+  const age = session.age;
+  let divisor, quotient;
+  if (age<=10){ divisor=rnd(2,9); quotient=rnd(3,12); }
+  else if (age===11){ divisor=rnd(3,12); quotient=rnd(8,19); }
+  else { divisor=rnd(11,25); quotient=rnd(6,15); }
+  return {type:'DIVISION', text:`${divisor*quotient} ÷ ${divisor} = ?`, ans:quotient, expl:`Find a number that, multiplied by the divisor, gives the dividend.`, type_key:'div'};
+}
+function fracSimplify(n, d){
+  const g = (a,b)=> b ? g(b, a%b) : a;
+  const x = g(Math.abs(n), Math.abs(d));
+  return `${n/x}/${d/x}`;
+}
+function genFraction(){
+  const denominators = [2,3,4,5,6,8,10,12];
+  let d = denominators[rnd(0, denominators.length-1)];
+  let a, b, n, p, tries = 0;
+  if (Math.random()<0.5){
+    // addition: pick a proper fraction answer (a+b < d)
+    let b, a, n, ok = false;
+    for (let tries = 0; tries < 20 && !ok; tries++){
+      d = denominators[rnd(0, denominators.length-1)];
+      b = rnd(1, d-1);
+      const maxA = d - 1 - b;
+      if (maxA < 1) continue;
+      a = rnd(1, maxA);
+      n = a + b;
+      if (n < d) ok = true;
+    }
+    if (!ok) {
+      // fall back to multiplication
+      a = rnd(1, d-1); b = rnd(1, d-1);
+      return {type:'FRACTION ✦', text:`${a}/${d} × ${b}/${d} = ?`, ans:fracSimplify(a*b, d*d), textFmt:'text', expl:`Multiply numerators, multiply denominators, then simplify.`, type_key:'frac_mul'};
+    }
+    return {type:'FRACTION ✦', text:`${a}/${d} + ${b}/${d} = ?`, ans:fracSimplify(n, d), textFmt:'text', expl:`Same denominator: add the numerators, then simplify. ${n}/${d} = ${fracSimplify(n, d)}.`, type_key:'frac_add'};
+  }
+  a = rnd(1, d-1); b = rnd(1, d-1);
+  p = a*b;
+  return {type:'FRACTION ✦', text:`${a}/${d} × ${b}/${d} = ?`, ans:fracSimplify(p, d*d), textFmt:'text', expl:`Multiply numerators, multiply denominators, then simplify.`, type_key:'frac_mul'};
+}
+function genDecimal(){
+  const age = session.age;
+  const scale = age<=10 ? 10 : 10;
+  let a = rnd(11,99)/10, b = rnd(11,99)/10;
+  if (Math.random()<0.5){
+    const ans = a+b;
+    return {type:'DECIMAL', text:`${a.toFixed(1)} + ${b.toFixed(1)} = ?`, ans:ans.toFixed(1), expl:`Line up the decimal points.`, type_key:'dec_add'};
+  }
+  const ans = a-b;
+  return {type:'DECIMAL', text:`${a.toFixed(1)} − ${b.toFixed(1)} = ?`, ans:ans.toFixed(1), expl:`Line up the decimal points.`, type_key:'dec_sub'};
+}
+function genPercent(){
+  const base = [50,80,100,120,150,200,250,300][rnd(0,7)];
+  const p = [10,20,25,30,40,50,60,75][rnd(0,7)];
+  const ans = base*p/100;
+  const dec = (ans % 1 === 0) ? ans.toFixed(0) : ans.toFixed(2).replace(/0+$/,'').replace(/\.$/,'');
+  return {type:'PERCENT', text:`What is ${p}% of ${base}?`, ans:dec, expl:`${p}% = ${p/100}; ${base} × ${p/100}. Give the answer as a number (e.g. 30 or 12.5).`, type_key:'percent'};
+}
+function genOrder(){
+  const a=rnd(2,9), b=rnd(2,9), c=rnd(2,9);
+  const ops = [['+','*'],['*','+']][Math.floor(Math.random()*2)];
+  // simple two-step
+  if (Math.random()<0.5){
+    const ans = a*b + c;
+    return {type:'ORDER OF OPERATIONS', text:`${a} × ${b} + ${c} = ?`, ans:ans, expl:`Multiply first, then add.`, type_key:'order1'};
+  }
+  const ans = (a+b)*c;
+  return {type:'ORDER OF OPERATIONS', text:`(${a} + ${b}) × ${c} = ?`, ans:ans, expl:`Parentheses first, then multiply.`, type_key:'order2'};
+}
+function genWord(){
+  const age = session.age;
+  if (age<=10){
+    const items = ['apples','oranges','stickers','marbles','cookies','pencils'][rnd(0,5)];
+    const a = rnd(8,39), b = rnd(3,19);
+    if (Math.random()<0.5){
+      const ans = a+b;
+      return {type:'WORD PROBLEM', text:`Maya has ${a} ${items} and gets ${b} more. How many does she have?`, ans:ans, expl:`Add: ${a} + ${b}.`, type_key:'word_add'};
+    }
+    const ans = a-b;
+    return {type:'WORD PROBLEM', text:`Maya has ${a} ${items} and gives away ${b}. How many remain?`, ans:ans, expl:`Subtract: ${a} − ${b}.`, type_key:'word_sub'};
+  }
+  if (age===11){
+    const items = ['students','toys','cups','books'][rnd(0,3)];
+    const groups = rnd(3,8), per = rnd(3,9);
+    const ans = groups*per;
+    return {type:'WORD PROBLEM', text:`There are ${groups} boxes with ${per} ${items} in each box. How many ${items} in total?`, ans:ans, expl:`Multiply: ${groups} × ${per}.`, type_key:'word_mul'};
+  }
+  const per = [10,20,25,30,40][rnd(0,4)];
+  const n = [4,5,6,7,8][rnd(0,4)];
+  const ans = per*n;
+  return {type:'WORD PROBLEM', text:`A teacher packs ${per} candies in each bag. If she packs ${n} bags, how many candies in total?`, ans:ans, expl:`Multiply: ${per} × ${n}.`, type_key:'word_mul2'};
+}
+
+function genVolume(){
+  const dims = [rnd(2,6), rnd(2,5), rnd(2,5)];
+  const ans = dims[0]*dims[1]*dims[2];
+  const unit = dims[1]>2?'cubic units':'cubic units';
+  return {type:'VOLUME', text:`A box is ${dims[0]} cm × ${dims[1]} cm × ${dims[2]} cm. What is its volume?`, ans:ans, expl:`Volume = length × width × height = ${dims[0]} × ${dims[1]} × ${dims[2]} = ${ans} cm³.`, type_key:'volume'};
+}
+function genRatio(){
+  const ratios = [[1,2],[1,3],[2,3],[1,4],[3,4],[2,5]];
+  const [m,n] = ratios[rnd(0, ratios.length-1)];
+  const totalParts = m + n;
+  const per = rnd(3, 12);
+  const total = totalParts * per;
+  const first = m * per;
+  const item = ['sweets','bands','books','shells','stickers','flowers'][rnd(0,5)];
+  return {type:'RATIO', text:`${total} ${item} are shared between two people in the ratio ${m}:${n}. How many does the first person get?`, ans:first, expl:`Total parts = ${m} + ${n} = ${totalParts}; 1 part = ${total} ÷ ${totalParts} = ${per}; first person gets ${m} × ${per} = ${first}.`, type_key:'ratio'};
+}
+function genAverage(){
+  const n = 3;
+  const m = rnd(5, 20);
+  let a, b, c;
+  for (let tries = 0; tries < 30; tries++){
+    a = rnd(m-4, m+4); b = rnd(m-4, m+4);
+    c = 3*m - a - b;
+    if (c >= 1 && c <= 40) break;
+  }
+  if (c < 1 || c > 40){ a = m; b = m; c = m; }
+  const nums = [a, b, c];
+  const sum = a + b + c;
+  const avg = sum/3;
+  const avgStr = (avg % 1 === 0) ? String(avg) : avg.toFixed(1);
+  return {type:'AVERAGE', text:`Find the average of ${a}, ${b} and ${c}.`, ans:avgStr, expl:`Add: ${a} + ${b} + ${c} = ${sum}; divide by 3: ${sum} ÷ 3 = ${avgStr}.`, type_key:'avg'};
+}
+function genEquation(){
+  const kind = ['clear_x','x_plus_b','ax_plus_b','ax'][rnd(0,3)];
+  if (kind === 'clear_x'){
+    const a = rnd(2,9), b = rnd(1,20);
+    const ans = b - a;
+    return {type:'EQUATION ✦', text:`Solve: x + ${a} = ${b}`, ans:ans, expl:`Subtract ${a} from both sides: x = ${b} − ${a} = ${ans}.`, type_key:'eq_plus'};
+  }
+  if (kind === 'x_plus_b'){
+    const b = rnd(2,15), ans = rnd(1,12);
+    const c = ans + b;
+    if (Math.random()<0.5){
+      return {type:'EQUATION ✦', text:`Solve: x − ${b} = ${ans}`, ans:ans+b, expl:`Add ${b} to both sides: x = ${ans} + ${b} = ${ans+b}.`, type_key:'eq_minus'};
+    }
+    return {type:'EQUATION ✦', text:`Solve: x + ${b} = ${c}`, ans:c-b, expl:`Subtract ${b} from both sides: x = ${c} − ${b} = ${c-b}.`, type_key:'eq_plus2'};
+  }
+  if (kind === 'ax_plus_b'){
+    const a = rnd(2,6), ans = rnd(1,9);
+    const b = rnd(1,12);
+    const c = a*ans + b;
+    return {type:'EQUATION ✦', text:`Solve: ${a}x + ${b} = ${c}`, ans:ans, expl:`Subtract ${b}: ${a}x = ${c} − ${b} = ${a*ans}; then divide both sides by ${a}: x = ${ans}.`, type_key:'eq_axp'};
+  }
+  const a = rnd(2,7), ans = rnd(2,9);
+  const b = a*ans;
+  return {type:'EQUATION ✦', text:`Solve: ${a}x = ${b}`, ans:ans, expl:`Divide both sides by ${a}: x = ${b} ÷ ${a} = ${ans}.`, type_key:'eq_mul'};
+}
+function genSimplify(){
+  const sym = ['x','y','a'][rnd(0,2)];
+  if (Math.random()<0.5){
+    const a = rnd(2,6), b = rnd(2,6);
+    const n = a + b;
+    if (Math.random()<0.5){
+      return {type:'SIMPLIFY ✦', text:`Simplify: ${a}${sym} + ${b}${sym}`, ans:`${n}${sym}`, expl:`Combine like terms: ${a} + ${b} = ${n}, so the answer is ${n}${sym}.`, type_key:'simplify'};
+    }
+    return {type:'SIMPLIFY ✦', text:`Simplify: ${n}${sym} − ${b}${sym}`, ans:`${a}${sym}`, expl:`Combine like terms: ${n} − ${b} = ${a}, so the answer is ${a}${sym}.`, type_key:'simplify'};
+  }
+  const a = rnd(2,6), b = rnd(2,6);
+  let c = rnd(1,4);
+  if (a + b - c < 1) c = 1;
+  const n = a + b - c;
+  const ans = n === 1 ? sym : n + sym;
+  return {type:'SIMPLIFY ✦', text:`Simplify: ${a}${sym} + ${b}${sym} − ${c}${sym}`, ans:ans, expl:`First add and subtract: ${a} + ${b} − ${c} = ${n}.`, type_key:'simplify'};
+}
+function genExpand(){
+  const a = rnd(2,5), b = rnd(1,8);
+  const sym = ['x','y'][rnd(0,1)];
+  const ans = `${a}${sym} + ${a*b}`;
+  return {type:'EXPAND ✦', text:`Expand: ${a}(${sym} + ${b})`, ans:ans, expl:`Multiply each term by ${a}: ${a} × ${b} = ${a*b}.`, type_key:'expand'};
+}
+
+const GENERATORS = {
+  addition:genAddition, subtraction:genSubtraction, multiply:genMultiplication,
+  division:genDivision, fraction:genFraction, decimal:genDecimal,
+  percent:genPercent, order:genOrder, word:genWord,
+  volume:genVolume, ratio:genRatio, average:genAverage,
+  equation:genEquation, expand:genExpand, simplify:genSimplify,
+};
+
+/* ---------- session ---------- */
+function newSession(){
+  const kid = state.kids.find(k=>k.id===state.active);
+  const lv = levelFor(kid.age);
+  session = {kid, age:kid.age, level:lv, questions:[], current:0, score:0, streak:0, best:0};
+  const topics = lv.topic;
+  for (let i=0;i<10;i++){
+    const key = topics[rnd(0, topics.length-1)];
+    session.questions.push(GENERATORS[key]());
+  }
+}
+
+function makeChoices(ans){
+  // ans may be string (fraction/symbolic) or number
+  if (typeof ans === 'string'){
+    if (ans.includes('/')){
+      // fraction: wrong numerator variants
+      const [n,d] = ans.split('/').map(Number);
+      const wrong = new Set();
+      while(wrong.size<3){
+        const w = [n+1, n+2, n+d, d*n, n+2, n+3, n+4][rnd(0,6)];
+        const w2 = w % d === 0 ? w : w; // keep simple
+        if (w2 !== n && w2 >= 1 && w2 !== n) wrong.add(`${w2}/${d}`);
+      }
+      return shuffle([ans, ...wrong]);
+    }
+    if (ans.includes('x') || ans.includes('y') || ans.includes('a') || ans.includes('z')){
+      // symbolic: perturb coefficients and constants
+      const sym = (ans.match(/x|y|a|z/) || ['x'])[0];
+      const coeff = parseInt(ans.match(/^(\d+)/)?.[1] || '1', 10);
+      const constant = ans.includes('+') ? parseInt(ans.split('+').pop()?.trim() || '0', 10) || 0 : 0;
+      const fmt = (c, k) => `${c === 1 ? '' : c}${sym}` + (k ? ` + ${k}` : '');
+      const wrong = new Set();
+      let tries = 0;
+      while(wrong.size < 3 && tries < 60){
+        tries++;
+        const pick = rnd(0, 2);
+        if (pick === 0 && constant === 0){
+          // pure coefficient form: change coefficient
+          const c = coeff + [-3,-2,-1,1,2,3][rnd(0,5)];
+          if (c >= 1) wrong.add(fmt(c, 0));
+        } else if (pick === 0){
+          // keep constant, change coefficient
+          const c = coeff + [-2,-1,1,2][rnd(0,3)];
+          if (c >= 1) wrong.add(fmt(c, constant));
+        } else {
+          // keep coefficient, change constant
+          const k = constant + [-2,-1,1,2][rnd(0,3)];
+          if (k >= 1) wrong.add(fmt(coeff, k));
+        }
+      }
+      return shuffle([ans, ...wrong]);
+    }
+    // generic string fallback
+    const wrong = new Set();
+    while(wrong.size<3){
+      const w = String(ans).split('').reverse().join(''); // reverse trick (not great)
+      if (w !== ans) wrong.add(w.length <= 6 ? w : `${ans}?`);
+    }
+    return shuffle([ans, ...wrong]);
+  }
+  return shuffle(numOptions(ans, Math.max(10, Math.round(ans*0.4))));
+}
+
+function nextQuestion(){
+  const q = session.questions[session.current];
+  document.getElementById('g-qnum').textContent = `${session.current+1}/10`;
+  document.getElementById('g-type').textContent = q.type;
+  document.getElementById('g-question').textContent = q.text;
+  document.getElementById('g-score').textContent = session.score;
+  document.getElementById('g-streak').textContent = session.streak;
+
+  const choices = makeChoices(q.ans);
+  const box = document.getElementById('g-choices');
+  box.innerHTML='';
+  pickedChoice = null;
+  choices.forEach(c=>{
+    const btn = document.createElement('button');
+    btn.className='btn-choice'; btn.textContent = (typeof c==='number' ? c : c);
+    btn.onclick = ()=>answer(c, btn, q);
+    box.appendChild(btn);
+  });
+  document.getElementById('g-feedback').classList.add('hidden');
+  document.getElementById('g-next').classList.add('hidden');
+}
+
+function answer(choice, btn, q){
+  if (pickedChoice !== null) return;
+  pickedChoice = choice;
+  const isCorrect = (typeof q.ans === 'number') ? Number(choice) === Number(q.ans) : String(choice) === String(q.ans);
+  document.querySelectorAll('.btn-choice').forEach(b=>b.disabled=true);
+  const correctBtn = [...document.querySelectorAll('.btn-choice')].find(b=>b.textContent === String(q.ans));
+  if (correctBtn) correctBtn.classList.add('correct');
+  if (isCorrect){
+    btn.classList.add('correct');
+    session.score++;
+    session.streak++;
+    session.best = Math.max(session.best, session.streak);
+    feedback(true, '🎉 Correct!', q.expl);
+    fireConfetti();
+  } else {
+    btn.classList.add('wrong');
+    session.streak = 0;
+    feedback(false, `Not quite — the answer is ${q.ans}.`, q.expl);
+  }
+  document.getElementById('g-score').textContent = session.score;
+  document.getElementById('g-streak').textContent = session.streak;
+  document.getElementById('g-next').classList.remove('hidden');
+}
+
+function feedback(good, main, expl){
+  const f = document.getElementById('g-feedback');
+  f.className = 'feedback ' + (good?'good':'bad');
+  f.innerHTML = main + (expl ? `<div class="expl">${expl}</div>` : '');
+  f.classList.remove('hidden');
+}
+
+function fireConfetti(){
+  const c = document.getElementById('confetti');
+  c.classList.remove('hidden');
+  c.innerHTML='';
+  const colors = ['#38bdf8','#a78bfa','#f1f5fd','#34d399','#fbbf24','#fb7185'];
+  for(let i=0;i<42;i++){
+    const s = document.createElement('span');
+    s.style.left = Math.random()*100 + '%';
+    s.style.background = colors[rnd(0,colors.length-1)];
+    s.style.animationDuration = (1.2 + Math.random()*1.6) + 's';
+    s.style.animationDelay = (Math.random()*0.3) + 's';
+    c.appendChild(s);
+  }
+  setTimeout(()=>c.classList.add('hidden'), 3200);
+}
+
+function endSession(){
+  const kid = session.kid;
+  kid.total = (kid.total||0) + session.score;
+  kid.best = Math.max(kid.best||0, session.score);
+  kid.streak = session.streak;
+  save();
+  document.getElementById('e-score').textContent = `${session.score}/10`;
+  const msg = session.score>=8 ? 'Outstanding! 🔥' : session.score>=6 ? 'Great work! Keep going.' : session.score>=4 ? 'Good effort — practice makes perfect.' : 'Keep practicing — every question counts!';
+  document.getElementById('e-msg').textContent = `${kid.name}, ${msg}`;
+  showScreen('end');
+  if (session.score>=8) fireConfetti();
+}
+
+/* ---------- screens ---------- */
+const screens = ['setup','home','game','end'];
+function showScreen(name){
+  screens.forEach(s=>document.getElementById('screen-'+s).classList.add('hidden'));
+  document.getElementById('screen-'+name).classList.remove('hidden');
+  if (name==='home'){ renderHome(); }
+}
+
+function renderHome(){
+  const kid = state.kids.find(k=>k.id===state.active);
+  document.getElementById('h-name').textContent = `👦 ${kid.name}`;
+  document.getElementById('h-age').textContent = `Age ${kid.age}`;
+  document.getElementById('h-level').textContent = curriculumLabel(kid.age) + ' · ' + levelFor(kid.age).name;
+  document.getElementById('h-streak').textContent = kid.streak||0;
+  document.getElementById('h-total').textContent = kid.total||0;
+  document.getElementById('h-best').textContent = kid.best||0;
+}
+
+function renderKidList(){
+  const box = document.getElementById('kidList');
+  if (!state.kids.length){ box.innerHTML = '<p class="empty" style="padding:0">No kids yet — add one above.</p>'; return; }
+  box.innerHTML = '<h3 style="margin:0 0 8px; font-size:.9rem; color:var(--muted); letter-spacing:.1em;">SAVED KIDS</h3>' +
+    state.kids.map(k=>`<div class="kid-chip"><div class="grow"><strong>${k.name}</strong> <span class="pill">Age ${k.age}</span><br><small class="sub" style="margin:0">${k.total||0} solved · best ${k.best||0}</small></div><button data-id="${k.id}" class="choose-kid">Pick</button><button data-id="${k.id}" class="del-kid">✕</button></div>`).join('');
+  box.querySelectorAll('.choose-kid').forEach(b=>b.onclick = ()=>{ state.active=+b.dataset.id; save(); showScreen('home'); });
+  box.querySelectorAll('.del-kid').forEach(b=>b.onclick = ()=>{ state.kids = state.kids.filter(k=>k.id!==+b.dataset.id); if (state.active===+b.dataset.id) state.active = state.kids[0]?.id || null; save(); renderKidList(); });
+}
+
+/* ---------- UI wiring ---------- */
+const ageGrid = document.getElementById('ageGrid');
+for (let a=9;a<=15;a++){
+  const b = document.createElement('button');
+  b.className='age-btn' + (a===pickedAge?' sel':'');
+  b.textContent = a;
+  b.onclick = ()=>{ pickedAge=a; [...ageGrid.children].forEach(x=>x.classList.toggle('sel', Number(x.textContent)===a)); };
+  ageGrid.appendChild(b);
+}
+
+document.getElementById('btnStart').onclick = ()=>{
+  const name = document.getElementById('kidName').value.trim();
+  if (!name){ alert('Please type a name!'); return; }
+  const existing = state.kids.find(k=>k.name.toLowerCase()===name.toLowerCase());
+  if (existing){
+    existing.age = pickedAge; state.active = existing.id;
+  } else {
+    state.kids.push({id:Date.now(), name, age:pickedAge, total:0, best:0, streak:0});
+    state.active = state.kids[state.kids.length-1].id;
+  }
+  save();
+  document.getElementById('kidName').value='';
+  showScreen('home');
+};
+
+document.getElementById('btnPlay').onclick = ()=>{ newSession(); showScreen('game'); nextQuestion(); };
+document.getElementById('btnChange').onclick = ()=>{ showScreen('setup'); renderKidList(); };
+document.getElementById('g-next').onclick = ()=>{
+  session.current++;
+  if (session.current>=10){ endSession(); }
+  else nextQuestion();
+};
+document.getElementById('btnAgain').onclick = ()=>{ newSession(); showScreen('game'); nextQuestion(); };
+document.getElementById('btnHome').onclick = ()=>{ showScreen('home'); };
+
+/* ---------- boot ---------- */
+renderKidList();
+if (state.active && state.kids.some(k=>k.id===state.active)) showScreen('home');
+else showScreen('setup');
+</script>
+</body>
+</html>
