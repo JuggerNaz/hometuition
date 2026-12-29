@@ -10,11 +10,16 @@ Interactive math practice app for kids, aligned with the **Malaysian KSSM curric
 ## Run locally
 
 ```bash
-npm install
+npm ci
 npm run dev      # dev server
 npm run build    # production build -> dist/
 npm run preview  # serve the production build
 ```
+
+## Verify before deploying
+
+1. `npm ci && npm run build` — clean production build (`dist/` with `index.html` + `assets/`).
+2. `npm run preview` — the app must load, play a round, and reach the end screen in a real browser (not just `curl` the shell HTML).
 
 ## Host this on your NAS (e.g. Dokploy)
 
@@ -23,10 +28,11 @@ The app is a static SPA. The simplest path is a **Dockerfile → nginx** contain
 ### Option A — Dokploy (recommended, fits your CF-tunnel setup)
 
 1. Push this folder to a Git remote you control (GitHub, a private GitHub, etc.).
-2. In Dokploy: **Create → Service → Application** → pick the repo + branch.
+2. In Dokploy: **Create → Application** → connect the repo (`JuggerNaz/hometuition`), choose the `main` branch.
 3. Build **Dockerfile**, expose port `80`.
-4. In the Dokploy service's domain field, add (e.g.) `maths.nazrul.app` — underneath it already runs nginx on port 80.
-5. If your Cloudflare tunnel for the NAS has a wildcard route, it will pick it up automatically; otherwise add a new hostname → `<container>:80` in the tunnel.
+4. Set the app **domain** (e.g. `maths.nazrul.app`) — **disable Let's Encrypt**. Edge TLS comes from Cloudflare; Let's Encrypt cannot reach a tunnel-only origin.
+5. Route the new hostname through the Cloudflare tunnel → `<container>:80` (or add the container to the tunnel's existing service map). Verify `curl -I <hostname>` → 200, then open the app and run a round.
+6. If you add `traefik.yml` overrides on the NAS, note that Dokploy updates can reset `trustForwardedHeaders` — recheck after any update (see the NAS notes file) or you may get HTTPS/HTTP redirect loops.
 
 ### Option B — Plain nginx / nginx-proxy on the NAS
 
