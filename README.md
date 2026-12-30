@@ -30,8 +30,8 @@ The app is a static SPA. The simplest path is a **Dockerfile → nginx** contain
 1. Push this folder to a Git remote you control (GitHub, a private GitHub, etc.).
 2. In Dokploy: **Create → Application** → connect the repo (`JuggerNaz/hometuition`), choose the `main` branch.
 3. Build **Dockerfile**, expose port `80`.
-4. Set the app **domain** (e.g. `maths.nazrul.app`) — **disable Let's Encrypt**. Edge TLS comes from Cloudflare; Let's Encrypt cannot reach a tunnel-only origin.
-5. Route the new hostname through the Cloudflare tunnel → `<container>:80` (or add the container to the tunnel's existing service map). Verify `curl -I <hostname>` → 200, then open the app and run a round.
+4. Set the app **domain** (`tuition.nazrul.app`) — **disable Let's Encrypt** (edge TLS comes from Cloudflare; Let's Encrypt cannot reach a tunnel-only origin).
+5. Route the new hostname through the Cloudflare tunnel (Zero Trust → Networks → Tunnels → your tunnel → Add route → `tuition.nazrul.app` → `http://host.docker.internal:80`). Verify `curl -I https://tuition.nazrul.app` → 200, then open the app and run a round.
 6. If you add `traefik.yml` overrides on the NAS, note that Dokploy updates can reset `trustForwardedHeaders` — recheck after any update (see the NAS notes file) or you may get HTTPS/HTTP redirect loops.
 
 ### Option B — Plain nginx / nginx-proxy on the NAS
